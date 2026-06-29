@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -26,7 +26,7 @@ const register = async (req, res) => {
     res.status(201).json({ message: 'User registered successfully! ✅' });
 
   } catch (error) {
-    res.status(500).json({ message: 'Something went wrong!', error });
+    res.status(500).json({ message: 'Something went wrong!', error: error?.message || String(error) });
   }
 };
 

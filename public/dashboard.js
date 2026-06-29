@@ -24,8 +24,12 @@ async function loadProjects() {
       card.innerHTML = `
         <h3>${project.name}</h3>
         <p>${project.description || 'No description'}</p>
+        <button onclick="deleteProject(event, '${project._id}')" style="margin-top:10px; background:white; color:#e74c3c; border:1px solid #e74c3c; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:12px;">Delete</button>
       `;
-      card.onclick = () => {
+      card.querySelector('h3').onclick = () => {
+        window.location.href = `board.html?projectId=${project._id}`;
+      };
+      card.querySelector('p').onclick = () => {
         window.location.href = `board.html?projectId=${project._id}`;
       };
       projectsGrid.appendChild(card);
@@ -75,6 +79,29 @@ function logout() {
   localStorage.removeItem('user');
   window.location.href = 'login.html';
 }
+// Delete a project
+async function deleteProject(event, projectId) {
+  event.stopPropagation();
 
+  if (!confirm('Are you sure you want to delete this project? This cannot be undone.')) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`http://localhost:5000/api/projects/${projectId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (response.ok) {
+      loadProjects(); // refresh list
+    } else {
+      alert('Failed to delete project!');
+    }
+
+  } catch (error) {
+    console.log('Error deleting project:', error);
+  }
+}
 // Load projects when page opens
 loadProjects();
